@@ -10,6 +10,19 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # O install.sh roda por pipe na máquina do cliente: sem rede aqui, com curl e wget trocados por
+  # stubs (ver scripts/test-install.sh). O `sh` do runner é o dash, então também pega bashismo.
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sintaxe
+        run: sh -n install.sh && sh -n scripts/test-install.sh
+
+      - name: Teste do instalador
+        run: sh scripts/test-install.sh
+
   check:
     runs-on: ubuntu-latest
     steps:
