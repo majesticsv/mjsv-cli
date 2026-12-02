@@ -27,17 +27,30 @@ organização faz no painel tem comando aqui — e cada comando serve tanto para
 ## Instalação
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/majesticsv/mjsv-cli/master/install.sh | sh
+curl -q -fsSL https://raw.githubusercontent.com/majesticsv/mjsv-cli/master/install.sh | sh
 ```
 
-O script detecta sistema e arquitetura, confere a soma SHA-256 do binário contra o `SHA256SUMS` da
-release e instala em `/usr/local/bin` — ou em `~/.local/bin` se o primeiro não for gravável. Ele **não**
-chama `sudo` sozinho.
+O script detecta sistema e arquitetura, descobre a última versão pelo `SHA256SUMS` da release, baixa o
+binário pela URL fixa dessa versão, confere a soma SHA-256 **antes** de extrair — se não conferir, nada é
+instalado — e instala em `/usr/local/bin` (ou em `~/.local/bin` se o primeiro não for gravável). Ele
+**não** chama `sudo` sozinho.
 
-| variável | efeito |
+**Não é preciso credencial do GitHub.** Tudo sai de downloads públicos e anônimos de `github.com`; o
+script não usa a API do GitHub e ignora `GITHUB_TOKEN`/`GH_TOKEN` que estejam no ambiente (em CI, por
+exemplo). Usa `curl` e, sem ele, o GNU Wget (ignorando `.wgetrc`, `.netrc` e HSTS). O `wget` do
+BusyBox não é aceito, porque ele não desliga config/netrc e o TLS embutido dele pode não verificar o
+certificado: no Alpine e em imagens mínimas, instale o `curl` (`apk add curl`). Se algo falhar, o erro
+diz a etapa (manifesto, download, verificação, extração ou instalação), a URL e o que o downloader
+respondeu.
+
+| opção / variável | efeito |
 |---|---|
-| `MJSV_INSTALL_DIR` | onde instalar |
-| `MJSV_VERSION` | fixa a versão (ex.: `v0.3.1`) em vez da mais recente |
+| `--prefix DIR` / `MJSV_INSTALL_DIR` | onde instalar |
+| `--version vX.Y.Z` / `MJSV_VERSION` | fixa a versão em vez da mais recente; é a tag exata, com o `v` (ex.: `v0.3.1`). A opção vence a variável |
+
+```sh
+curl -q -fsSL https://raw.githubusercontent.com/majesticsv/mjsv-cli/master/install.sh | sh -s -- --version v0.3.1
+```
 
 Há binários para Linux (x86_64 e aarch64, estáticos com musl), macOS (Intel e Apple Silicon) e
 Windows (x86_64) em cada [release](https://github.com/majesticsv/mjsv-cli/releases). Ou compile:
